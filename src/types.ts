@@ -47,6 +47,8 @@ export interface Equipo {
   checklist: string[]; // campo legacy
   completadas: number[]; // campo legacy
   respuestas: RespuestaChecklist[];
+  finalizada?: boolean;
+  iniciales?: string;
   relatoCliente: string;
   observaciones: string;
   historial: EventoAtencion[];
@@ -54,7 +56,9 @@ export interface Equipo {
   encuestaToken?: string;
   encuestaRespondida?: { fecha: string; calificacion: number; comentario: string };
 }
+export interface Estudiante extends Tecnico { clave:string; activo:boolean }
 export interface DatosClinica {
+  estudiantes: Estudiante[];
   propietarios: Propietario[];
   equipos: Equipo[];
   plantillas: Record<Servicio, string[]>;
@@ -66,6 +70,6 @@ export interface EquipoBorrador {
   modelo: string;
   serie: string;
   servicios: Servicio[];
-  tecnicoId?: string;
+
   detalle: string;
 }

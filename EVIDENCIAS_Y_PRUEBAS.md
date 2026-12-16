@@ -1,59 +1,19 @@
-# Plan de pruebas y evidencias — Clínica PC v6
+# Clínica del PC v7 · Verificación
 
-**No rellenar resultados sin ejecutar las pruebas.** Marca el resultado real y adjunta captura fechada.
+Ejecutar `npm test` y `npm run build`. Las pruebas cubren autenticación, RUT, filtros, órdenes, migración, QR, actividades, contacto, CSV, credenciales, bajas, conflictos de propietario y autorización de entrega.
 
-| Prueba | Acción | Resultado esperado | Resultado real | Evidencia |
-|---|---|---|---|---|
-| P01 | Login profesor correcto | Dashboard de profesor | Pendiente | Captura |
-| P02 | Login recepcionista correcto | Dashboard de recepción | Pendiente | Captura |
-| P03 | Login alumno correcto | Solo órdenes asignadas | Pendiente | Captura |
-| P04 | Contraseña errónea | No permite ingreso | Pendiente | Captura |
-| P05 | Registrar equipo por formulario público | Solicitud y orden generadas | Pendiente | Captura |
-| P06 | Marcar 2 servicios solicitados | Se registran ambos | Pendiente | Captura |
-| P07 | Registro presencial | No aparece casilla de consentimiento público, sí aviso | Pendiente | Captura |
-| P08 | Mostrar código QR | Enlace QR a formulario; probar en entorno accesible | Pendiente | Captura |
-| P09 | Recepcionar y asignar alumno | Orden aparece en su cuenta | Pendiente | Captura |
-| P10 | Buscar cliente por RUT sin puntos | Encuentra orden registrada | Pendiente | Captura |
-| P11 | Alumno cambia selección de checklist | Guarda actividades elegidas | Pendiente | Captura |
-| P12 | Checklist incompleto | No permite finalizar | Pendiente | Captura |
-| P13 | Cada paso con Sí/No/No aplica y nota | Permite finalizar con todo completo | Pendiente | Captura |
-| P14 | Aviso y encuesta del alumno | Genera borrador; no envía correo real | Pendiente | Captura |
-| P15 | Profesor confirma prueba y entrega | Estado entregado e historial actualizado | Pendiente | Captura |
-| P16 | Anulación con motivo | Conserva registro anulado | Pendiente | Captura |
-| P17 | Encuesta por enlace simulado | Se registra respuesta local | Pendiente | Captura |
+## Prueba manual pendiente en navegador
 
-## Pruebas técnicas ejecutables
+Usar datos ficticios en una pestaña. Capturar los resultados en escritorio y a 375 px de ancho.
 
-`npm test` para validaciones de lógica; `npm run build` para compilar en un equipo con dependencias instaladas.
-
-## Evidencias recomendadas
-
-- Capturas del formulario público, el QR y el registro presencial.
-- Tres capturas de login con cada uno de los roles y permisos visibles.
-- Checklist con sus tres tipos de respuesta y observaciones por tarea.
-- Filtro de nombre y RUT, antes/después de buscar.
-- Pantalla de borrador de aviso y encuesta; no afirmar que se envió correo.
-- Relación RF → componente (`FormRegistro`, `QrRegistro`, `App` panel por rol, `clinica.ts`) → caso de prueba → evidencia.
-
-## Nuevos casos de prueba v6
-
-| Prueba | Acción | Resultado esperado | Resultado real |
-|---|---|---|---|
-| P18 | Registro presencial con alumno seleccionado | Orden asignada sin buscar ficha | Pendiente de prueba visual |
-| P19 | Registrar dos equipos con distintos técnicos | Cada orden tiene su alumno | Pendiente de prueba visual |
-| P20 | Registro público, Recibir y asignar en tabla | Orden asignada e historial de recepción | Pendiente de prueba visual |
-| P21 | Iniciar mantenimiento | Seis tareas básicas disponibles | Pendiente de prueba visual |
-| P22 | Agregar actividad con Enter | Nueva fila al final con Sí/No/N/A y observación | Pendiente de prueba visual |
-| P23 | Seleccionar/desmarcar especialidades | Se preservan básicos y personalizados | Pendiente de prueba visual |
-| P24 | Editar/quitar tarea personalizada | Actualización solo de la orden | Pendiente de prueba visual |
-| P25 | Guardar y volver; abrir ficha | Respuestas conservadas | Pendiente de prueba visual |
-| P26 | Simular contacto WhatsApp o correo | Evento en historial, sin envío | Pendiente de prueba visual |
-| P27 | Simular aviso de retiro | Aviso local, encuesta e historial, sin envío real | Pendiente de prueba visual |
-| P28 | Profesor consulta ficha e historial | Tareas personalizadas visibles | Pendiente de prueba visual |
-
-## Verificación técnica de esta entrega
-
-- 31 pruebas unitarias correctas (incluye 9 nuevas en `tests/v6.test.mjs`).
-- `tsc -b`: sin errores con las declaraciones reales de React, TypeScript y Vite del ZIP de origen.
-- Compilación Vite pendiente: las dependencias nativas del ZIP de origen son para Windows, y faltan los binarios Linux en el entorno de revisión.
-- Prueba visual de navegador pendiente: las políticas del navegador del entorno impidieron abrir la dirección local de prueba. No se afirma que el recorrido completo haya sido comprobado visualmente.
+| Caso | Acción y resultado esperado |
+|---|---|
+| Migración | Abrir el mismo origen con datos v6. Verificar credenciales, plantillas, historial e informes. Recargar tras editar. |
+| Registro público | Registrar dos dispositivos con correo. Verificar el consentimiento, la tarjeta con destinatario, la marca, el modelo y el código de cada equipo, la copia del código y las instrucciones de entrega. Probar en ambos formularios que un correo vacío o inválido impide guardar. Consultar por RUT y orden. |
+| Recepción | Abrir el QR. Registrar presencialmente como recepcionista y profesor. No debe aparecer selector en el formulario. Comparar ambos estados en Asignación de equipos. |
+| Carga | Asignar una orden y buscar al mismo alumno para otra del mismo RUT registrada aparte. Verificar bloqueo y motivo en tabla y ficha. Otro RUT debe permitir asignar y aumentar la carga. |
+| Alumno | Probar contacto, relato y notas iniciales. Añadir especialidad y tarea personalizada. Dejar una respuesta vacía y comprobar el bloqueo. Completar sin comentarios y verificar el progreso. |
+| Retiro | Finalizar checklist, simular aviso y comprobar que aparece el informe. Antes del cierre el profesor no debe poder entregar. Completar informe, finalizar como alumno y confirmar prueba y entrega como profesor. Abrir encuesta y verificar historial. |
+| Nómina | Comprobar que recepción y alumnos no ven Estudiantes. Como profesor descargar plantilla, probar duplicados y campos vacíos, cancelar la vista previa y luego confirmar un CSV válido. Ingresar con las nuevas claves. |
+| Bajas | Agregar manualmente, cancelar y confirmar eliminación. Verificar bloqueo con órdenes activas y desactivación con historial. Recargar y comprobar que ambas bajas impiden iniciar sesión. |
+| Regresión | Comprobar filtros, corrección de modelo y serie, anulación con motivo, edición de plantillas y consulta de avisos. |

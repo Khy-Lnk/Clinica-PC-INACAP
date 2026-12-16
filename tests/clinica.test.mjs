@@ -27,12 +27,12 @@ test('alumno puede seleccionar varios checklists distintos de lo pedido por clie
  assert.ok(r.some(x=>x.servicio==='fisica'));
  assert.equal(r.some(x=>x.servicio==='logica'),false);
 });
-test('checklist exige Sí/No/No aplica y comentario mínimo por cada tarea',()=>{
+test('checklist exige Sí/No/No aplica con comentario opcional por cada tarea',()=>{
  const r=crearRespuestas(['fisica'],PLANTILLAS_BASE);
  assert.equal(respuestasValidas(r),false);
  r.forEach((x,i)=>{x.resultado=['si','no','no_aplica'][i%3];x.observacion='Prueba realizada';});
  assert.equal(respuestasValidas(r),true);
- r[0].observacion='ok';assert.equal(respuestasValidas(r),false);
+ r[0].observacion='ok';assert.equal(respuestasValidas(r),true);
  r[0].observacion='Prueba realizada';r[1].resultado='';assert.equal(respuestasValidas(r),false);
 });
 test('eventos conservan la trazabilidad de un equipo',()=>{

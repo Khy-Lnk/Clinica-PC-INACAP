@@ -16,7 +16,7 @@ export function crearRespuestas(servicios:Servicio[],plantillas:DatosClinica['pl
   return servicios.flatMap(s=>plantillas[s].map((tarea,i)=>({id:`${s}-${i}-${tarea}`,servicio:s,tarea,resultado:'' as const,observacion:''})));
 }
 export function respuestasValidas(r:RespuestaChecklist[]):boolean {
-  return r.length>0 && r.every(x=>['si','no','no_aplica'].includes(x.resultado)&&x.observacion.trim().length>=5);
+  return r.length>0 && r.every(x=>['si','no','no_aplica'].includes(x.resultado));
 }
 export function evento(e:Equipo,actor:string,descripcion:string,estado:Estado=e.estado,cambios:Partial<Equipo>={}):Equipo {
   return {...e,...cambios,estado,historial:[...(e.historial||[]),{fecha:new Date().toISOString(),actor,descripcion}]};

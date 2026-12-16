@@ -1,0 +1,61 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { baja, conflicto, csv, entregable, preparar, finalizarTecnica, comprobanteRegistro, errorCorreo } from '../src/gestion.ts'
+
+test('correo obligatorio y formato en el formulario compartido',()=>{
+  for(const valor of ['', '   ', 'ana', '@demo.cl', 'a@b', 'a..b@demo.cl','a@-demo.cl','a@demo..cl','a b@demo.cl','a@b@demo.cl','a@'+ 'b'.repeat(60)+'.'+'c'.repeat(60)+'.cl'])
+    assert.ok(errorCorreo(valor),valor)
+  assert.equal(errorCorreo(' ana.demo+pc@correo.example.cl '),'')
+})
+test('el comprobante público asocia cada equipo con su código y muestra el destinatario',()=>{
+  const equipos=[{id:'OT-1',marca:'Marca A',modelo:'Uno',serie:'X'},{id:'OT-2',marca:'Marca B',modelo:'Dos'}]
+  const recibo=comprobanteRegistro(' demo@example.invalid ',equipos,false)
+  assert.equal(recibo.destinatario,'demo@example.invalid')
+  assert.deepEqual(recibo.ordenes,[{id:'OT-1',marca:'Marca A',modelo:'Uno'},equipos[1]])
+  assert.equal(comprobanteRegistro('demo@example.invalid',equipos,true).destinatario,null)
+})
+test('solo el alumno asignado puede cerrar tras aviso e informe',()=>{
+  const alumno={id:'a1',nombre:'Ana',rol:'alumno'}
+  const e={tecnicoId:'a1',estado:'notificado',observaciones:'Informe de prueba',historial:[]}
+  for(const cambios of [{estado:'listo'},{observaciones:''},{tecnicoId:'a2'}]){
+    assert.ok(!entregable(finalizarTecnica({...e,...cambios},alumno)))
+  }
+  const fin=finalizarTecnica(e,alumno)
+  assert.ok(entregable(fin))
+  assert.equal(finalizarTecnica(fin,alumno).historial.length,1)
+})
+import { autenticar } from '../src/auth-demo.ts'
+import { leerDatos, guardarDatos } from '../src/store.ts'
+
+test('importación Excel, validación y credenciales',async()=>{
+  const lista=csv('\uFEFFid;nombre\r\nA1;Álex Demo\r\nA2;Ana Demo',[])
+  assert.notEqual(lista[0].clave,lista[1].clave)
+  assert.equal((await autenticar('a1',lista[0].clave,lista)).nombre,'Álex Demo')
+  assert.throws(()=>csv('id,nombre\na1,Ana',lista))
+  assert.throws(()=>csv('id,nombre\na1,Ana\nA1,Luis',[]))
+  assert.throws(()=>preparar([['a3','']],lista))
+  assert.throws(()=>csv('id;nombre',[]))
+})
+test('migración v6 y persistencia de eliminaciones',async()=>{
+  let raw=JSON.stringify({propietarios:[],equipos:[{id:'ot',estado:'notificado',observaciones:'Informe anterior'}]})
+  globalThis.localStorage={getItem:()=>raw,setItem:(_,v)=>{raw=v}}
+  const d=leerDatos()
+  assert.equal(d.equipos[0].observaciones,'Informe anterior')
+  assert.equal(entregable(d.equipos[0]),false)
+  assert.ok(entregable({...d.equipos[0],finalizada:true}))
+  await autenticar('al-01','AlumnoDemo01!',d.estudiantes)
+  guardarDatos({...d,estudiantes:baja(d,'al-01')})
+  await assert.rejects(autenticar('al-01','AlumnoDemo01!',leerDatos().estudiantes))
+})
+test('mismo RUT en otra inscripción, carga activa e historial',async()=>{
+  const estudiantes=preparar([['a1','Ana']],[])
+  const d={estudiantes,propietarios:[{id:1,rut:'12.345.678-5'},{id:2,rut:'123456785'}],equipos:[{propietarioId:1,estado:'asignado',tecnicoId:'a1'}]}
+  assert.ok(conflicto(d,{propietarioId:2},'a1'))
+  assert.equal(conflicto(d,{propietarioId:3},'a1'),false)
+  assert.throws(()=>baja(d,'a1'))
+  d.equipos[0].estado='entregado'
+  assert.equal(conflicto(d,{propietarioId:2},'a1'),false)
+  const lista=baja(d,'a1')
+  assert.equal(lista[0].activo,false)
+  await assert.rejects(autenticar('a1',lista[0].clave,lista))
+})
