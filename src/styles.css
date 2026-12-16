@@ -93,3 +93,147 @@
   .registro-publico .campo :is(input,select,textarea){font-size:16px}
   .registro-publico .radio-opcion{align-items:flex-start}
 }
+
+.dashboard.recepcion, .dashboard:has(.form-layout) { width: 100%; }
+.recepcion .metrica > span { font-size: 11px; font-weight: 500; }
+.recepcion .metrica strong { font-weight: 600; }
+.recepcion :is(.tab, .tabla th, .tabla td, .filtros input, .filtros select, .filtros-resumen, .limpiar-filtros) {
+  font-size: 13px;
+  font-weight: 400;
+}
+.recepcion :is(.tabla th, .tab.active, .filtros-resumen strong) { font-weight: 600; }
+.recepcion .tabla :is(.chip, .estado, .tabla-secundaria, .boton, .enlace-accion) {
+  font-size: 12px;
+  font-weight: 500;
+}
+.recepcion .tabla .estado { white-space: normal; }
+
+.alumno :is(.metrica > span, .chip, .estado, .enlace-accion, .historial small) {
+  font-size: 12px;
+  font-weight: 500;
+}
+.alumno :is(.metrica strong, .tab.active, .orden-card strong, .caja-accion h3, .contacto-v6 h3) {
+  font-weight: 600;
+}
+.alumno :is(.tab, .boton, .etiqueta, .evaluacion-encabezado strong, .historial strong) {
+  font-size: 13px;
+  font-weight: 500;
+}
+.alumno .panel-tab :is(p, textarea, input) { font-size: 14px; }
+.alumno .panel-tab h3 { font-size: 16px; font-weight: 600; }
+.alumno .contacto-v6 [aria-pressed="true"] { color: #b41d27; border-color: currentColor; }
+.alumno .contacto-borrador { overflow-wrap: anywhere; }
+.grupo-checklist {
+  margin-top: 14px;
+  padding: clamp(12px, 2vw, 20px);
+  background: white;
+  border: 1px solid #e4e5e8;
+  border-radius: 10px;
+}
+.grupo-checklist summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.grupo-checklist summary::marker { color: #d71920; }
+.grupo-checklist summary span { display: inline-block; margin-left: 8px; font-size: 13px; font-weight: 400; }
+.grupo-checklist summary progress { display: block; margin: 10px 0 0; }
+.grupo-checklist[open] summary { margin-bottom: 16px; }
+
+.alumno .ficha-tecnica-v6 .checklist-v6 {
+  align-items: stretch;
+  padding: 0;
+  border: 0;
+  gap: 16px;
+}
+.alumno .grupo-checklist {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(8px, 1.5vw, 16px);
+  overflow-wrap: anywhere;
+}
+.alumno .grupo-checklist summary { font-size: 15px; font-weight: 500; }
+.alumno .grupo-checklist :is(summary span, .evaluacion-encabezado, legend, label, .etiqueta, textarea) {
+  font-size: 14px;
+  font-weight: 400;
+}
+.alumno .evaluacion-v6 { padding: clamp(10px, 1.5vw, 16px); }
+.alumno .evaluacion-v6 .evaluacion-controles {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.alumno .evaluacion-controles :is(.campo, textarea) { width: 100%; max-width: none; }
+.alumno .resultado-opciones > div { max-width: 420px; flex-wrap: wrap; }
+.alumno .resultado-opciones label { flex: 1 0 auto; }
+.alumno .resultado-opciones .resultado-activo { font-weight: 500; }
+
+@media (min-width: 1001px) {
+  .metricas-equipos { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .metricas-equipos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.metricas-equipos .metrica { min-width: 0; padding: clamp(12px, 1.4vw, 20px); }
+.metricas-equipos .metrica > span { font-size: 11px; font-weight: 500; }
+.filtros-atencion { display: grid; grid-template-columns: minmax(230px, 1.5fr) repeat(3, minmax(0, 1fr)); }
+.historial-atenciones .filtros-atencion { grid-template-columns: 1.5fr 1fr 1fr; }
+.filtros-atencion :is(select,input) { min-width: 0; max-width: none; }
+.gestion-estudiantes .caja-accion > :is(form,.fila-entre,.lista-previa) { width: 100%; }
+.gestion-estudiantes .lista-previa { max-height: 240px; overflow: auto; }
+.gestion-estudiantes .fila-botones { flex-wrap: wrap; margin: 0; }
+.gestion-estudiantes .seleccion-correos { margin-bottom: 16px; }
+.gestion-estudiantes .tabla input[type=checkbox] { width: 16px; height: 16px; accent-color: #d71920; }
+.gestion-estudiantes .tabla td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; min-width: 160px; }
+.acciones-estudiante { display: flex; gap: 4px; }
+.icono-estudiante {
+  display: grid; place-items: center; width: 36px; height: 36px; border: 0;
+  border-radius: 8px; background: transparent; color: #44464d;
+}
+.icono-estudiante svg { width: 19px; height: 19px; }
+.icono-estudiante:disabled { opacity: .35; cursor: not-allowed; }
+.icono-estudiante:enabled:hover, .icono-estudiante:focus-visible,
+.menu-estudiante button:is(:hover,:focus-visible) { color: #b41d27; background: #fff1f2; }
+.menu-estudiante, .revision-accesos {
+  border: 1px solid #e5e5e8; border-radius: 12px; color: #26262a;
+  background: white; box-shadow: 0 12px 36px #15151c24; font-size: 14px; white-space: normal;
+}
+.menu-estudiante { position: fixed; inset: auto; margin: 0; padding: 6px; width: min(212px, 94vw); max-height: 90dvh; }
+.menu-estudiante button {
+  width: 100%; text-align: left; border: none; border-radius: 7px; padding: 11px;
+  color: inherit; background: transparent; font: inherit;
+}
+.menu-estudiante button[aria-disabled=true] { color: #75757b; cursor: not-allowed; }
+.accion-baja small { display: none; color: #595961; padding: 4px 11px 8px; font-size: 12px; }
+.accion-baja:is(:focus-within,:hover) small { display: block; }
+.revision-accesos { margin: auto; width: min(540px,94vw); max-height: 90dvh; padding: clamp(16px,4vw,26px); overflow-wrap: anywhere; }
+.revision-accesos::backdrop { background: #18182080; }
+.revision-accesos p { margin: 14px 0; line-height: 1.5; }
+.revision-accesos select, .revision-accesos pre {
+  width: 100%; min-width: 0; border-radius: 8px; border: 1px solid #e5e5e8; padding: 12px; font: inherit;
+}
+.revision-accesos pre { white-space: pre-wrap; background: #fafafb; line-height: 1.5; margin-bottom: 10px; }
+@media (max-width: 720px) {
+  .icono-estudiante { width: 42px; height: 42px; }
+  .gestion-estudiantes .tabla { min-width: 0; }
+  .gestion-estudiantes .tabla tr { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; border-bottom: 1px solid #eee; }
+  .gestion-estudiantes .tabla :is(th,td) { padding: 8px 3px; border: none; }
+  .gestion-estudiantes .tabla :is(th,td):nth-child(2) { grid-column: 2 / -1; }
+  .gestion-estudiantes .tabla :is(th,td):nth-child(3) { grid-column: 2; }
+  .gestion-estudiantes .tabla :is(th,td):nth-child(4) { grid-column: 3; }
+  .gestion-estudiantes .tabla :is(th,td):last-child { grid-column: 2 / -1; }
+  .gestion-estudiantes .tabla th:nth-child(n+3) { display: none; }
+  .gestion-estudiantes .tabla td:nth-child(4)::after { content: ' activas'; }
+}
+.gestion-estudiantes .lista-previa { overflow-wrap: anywhere; }
+.gestion-estudiantes .enlace-accion:disabled { opacity: .45; cursor: not-allowed; }
+.gestion-estudiantes .caja-accion input:not([type=file]) {
+  padding: 12px; font: inherit; border: 1px solid #dedfe2; border-radius: 8px; min-width: 0;
+}
+.gestion-estudiantes :is(.boton, .campo, .enlace-accion) { font-size: 13px; font-weight: 500; }
+.gestion-estudiantes form .boton { margin-top: 16px; }
+.historial-atenciones .tabla :is(td,th) { white-space: normal; vertical-align: top; }
+.historial-atenciones pre { font: inherit; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.recepcion .detalle { overflow-wrap: anywhere; scroll-margin-top: 96px; }
+@media (max-width: 960px) {
+  .recepcion .filtros-atencion { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .historial-atenciones .filtros-atencion input { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .recepcion .filtros-atencion { grid-template-columns: minmax(0,1fr); }
+}

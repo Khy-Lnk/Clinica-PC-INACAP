@@ -7,6 +7,7 @@ export type ResultadoChecklist = '' | 'si' | 'no' | 'no_aplica';
 export interface RespuestaChecklist {
   id: string;
   servicio: Servicio | 'basico' | 'personalizado';
+  seccion?: Servicio | 'basico';
   tarea: string;
   resultado: ResultadoChecklist;
   observacion: string;
@@ -43,6 +44,7 @@ export interface Equipo {
   detalle: string;
   estado: Estado;
   creadoEn: string;
+  entregadoEn?: string;
   tecnicoId: string | null;
   checklist: string[]; // campo legacy
   completadas: number[]; // campo legacy
@@ -56,7 +58,7 @@ export interface Equipo {
   encuestaToken?: string;
   encuestaRespondida?: { fecha: string; calificacion: number; comentario: string };
 }
-export interface Estudiante extends Tecnico { clave:string; activo:boolean }
+export interface Estudiante extends Tecnico { clave:string; activo:boolean; eliminado?:boolean; correo?:string }
 export interface DatosClinica {
   estudiantes: Estudiante[];
   propietarios: Propietario[];

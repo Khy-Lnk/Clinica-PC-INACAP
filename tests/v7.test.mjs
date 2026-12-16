@@ -28,12 +28,12 @@ import { autenticar } from '../src/auth-demo.ts'
 import { leerDatos, guardarDatos } from '../src/store.ts'
 
 test('importación Excel, validación y credenciales',async()=>{
-  const lista=csv('\uFEFFid;nombre\r\nA1;Álex Demo\r\nA2;Ana Demo',[])
+  const lista=csv('\uFEFFid;nombre;Correo electrónico\r\nA1;Álex Demo;alex@example.invalid\r\nA2;Ana Demo;ana@example.invalid',[])
   assert.notEqual(lista[0].clave,lista[1].clave)
   assert.equal((await autenticar('a1',lista[0].clave,lista)).nombre,'Álex Demo')
-  assert.throws(()=>csv('id,nombre\na1,Ana',lista))
-  assert.throws(()=>csv('id,nombre\na1,Ana\nA1,Luis',[]))
-  assert.throws(()=>preparar([['a3','']],lista))
+  assert.throws(()=>csv('id,nombre,correo\na1,Ana,otra@example.invalid',lista),/ID duplicado/)
+  assert.throws(()=>csv('id,nombre,correo\na1,Ana,ana@example.invalid\nA1,Luis,luis@example.invalid',[]),/ID duplicado/)
+  assert.throws(()=>preparar([['a3','','ana3@example.invalid']],lista))
   assert.throws(()=>csv('id;nombre',[]))
 })
 test('migración v6 y persistencia de eliminaciones',async()=>{
@@ -48,7 +48,7 @@ test('migración v6 y persistencia de eliminaciones',async()=>{
   await assert.rejects(autenticar('al-01','AlumnoDemo01!',leerDatos().estudiantes))
 })
 test('mismo RUT en otra inscripción, carga activa e historial',async()=>{
-  const estudiantes=preparar([['a1','Ana']],[])
+  const estudiantes=preparar([['a1','Ana','ana@example.invalid']],[])
   const d={estudiantes,propietarios:[{id:1,rut:'12.345.678-5'},{id:2,rut:'123456785'}],equipos:[{propietarioId:1,estado:'asignado',tecnicoId:'a1'}]}
   assert.ok(conflicto(d,{propietarioId:2},'a1'))
   assert.equal(conflicto(d,{propietarioId:3},'a1'),false)
