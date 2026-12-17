@@ -7,7 +7,8 @@ import type { FormEvent, ReactNode } from 'react';
 import type { DatosClinica, Equipo, EquipoBorrador, Estado, Propietario, RespuestaChecklist, Rol, Servicio, UsuarioSesion } from './types';
 import { NOMBRE_ESTADO, NOMBRE_SERVICIO, fechaLegible } from './data';
 import { autenticar } from './auth-demo';
-import { generarCodigo, guardarDatos, guardarSesion, leerDatos, leerSesion } from './store';
+import { generarCodigo, guardarDatos, guardarSesion, cargarDatos, leerSesion } from './store';
+import { Recuperacion, descargarDatos } from './Recuperacion';
 import { digitoVerificadorValido, formatearRut, limpiarRut, rutValido } from './rut';
 import { SERVICIOS, seccionesChecklist, seccionActividad, nombreServicios, pendientesAsignacion, disponibleAsignacion, indicadoresEquipos, crearRespuestas, respuestasValidas, evento, puedeAnular, crearCorreoDemo, asegurarBasico, actualizarEspecializados, asignarOrden, enlaceContacto } from './clinica';
 
@@ -229,10 +230,17 @@ function ContactoCliente({equipo,prop,onRegistrar}:{equipo:Equipo;prop:Propietar
 
 
 export default function App(){
+  const [carga]=useState(cargarDatos);
+  if(!carga.datos) return <Recuperacion original={carga.original ?? undefined}/>;
+  return <Clinica inicial={carga.datos} original={carga.original}/>;
+}
+
+function Clinica({inicial,original}:{inicial:DatosClinica;original:string|null}){
   const q=new URLSearchParams(window.location.search);
   const [pantalla,setPantalla]=useState<Pantalla>(()=>q.has('encuesta')?'encuesta':q.has('registro')?'registro':q.has('acceso')?'login':leerSesion()?'panel':'inicio');
   const [sesion,setSesion]=useState<UsuarioSesion|null>(leerSesion);
-  const [datos,setDatos]=useState<DatosClinica>(leerDatos);
+  const [datos,setDatos]=useState(inicial);
+  const [version,setVersion]=useState(original);
   const [tab,setTab]=useState<Tab>('equipos');const [tabAlumno,setTabAlumno]=useState<TabAlumno>('equipos');const [fichaId,setFichaId]=useState<string|null>(null);
   const [busqueda,setBusqueda]=useState('');const [filtro,setFiltro]=useState<Filtro>('todos');
   const [filtroAlumno,setFiltroAlumno]=useState('')
@@ -258,7 +266,13 @@ export default function App(){
   const equipoEncuesta=datos.equipos.find(e=>e.encuestaToken&&e.encuestaToken===tokenEncuesta);
 
 
-  function guardar(nuevo:DatosClinica){if(!guardarDatos(nuevo)){setAviso('No pudimos guardar la información. Revisa el espacio disponible y la configuración del navegador.');return false;}setDatos(nuevo);setAviso('');return true;}
+  function guardar(nuevo:DatosClinica){
+    if(!guardarDatos(nuevo,version)){
+      setAviso('No se guardaron los cambios. Los datos locales cambiaron o el almacenamiento no está disponible. Revisa el espacio y los permisos del navegador y recarga antes de continuar.');
+      return false;
+    }
+    setVersion(JSON.stringify(nuevo));setDatos(nuevo);setAviso('');return true;
+  }
   function cambiarEquipo(id:string,fn:(e:Equipo)=>Equipo){const nuevo={...datos,equipos:datos.equipos.map(e=>e.id===id?fn(e):e)};return guardar(nuevo);}
   function navegar(p:Pantalla){if(p==='panel'&&!sesion){p='login';}setPantalla(p);setAviso('');window.scrollTo(0,0);}
   function salir(){guardarSesion(null);setSesion(null);setFichaId(null);setTab('equipos');navegar('inicio');}
@@ -391,6 +405,7 @@ export default function App(){
       {tab==="estudiantes"&&sesion.rol==="profesor"&&<Estudiantes datos={datos} guardar={guardar}/>}
       {tab==='plantillas'&&sesion.rol==='profesor'&&<div className="panel panel-tab"><h2>Plantillas de checklist configurables</h2><p className="subtexto">Puedes agregar o quitar actividades. Las respuestas guardadas de cada equipo conservan una copia de las tareas originales.</p><div className="plantillas-selector"><label className="etiqueta">Mantenimiento</label><select value={plantillaActiva} onChange={e=>setPlantillaActiva(e.target.value as Servicio)}>{SERVICIOS.map(s=><option value={s} key={s}>{NOMBRE_SERVICIO[s]}</option>)}</select></div><div className="lista-plantilla">{datos.plantillas[plantillaActiva].map((x,i)=><div className="tarea-plantilla" key={i}><span>{i+1}. {x}</span><button onClick={()=>{if(datos.plantillas[plantillaActiva].length<=1){setAviso('Cada plantilla debe tener al menos una actividad.');return;}guardar({...datos,plantillas:{...datos.plantillas,[plantillaActiva]:datos.plantillas[plantillaActiva].filter((_,j)=>j!==i)}})}}>Quitar</button></div>)}</div><div className="agregar-plantilla"><input value={nuevaTarea} maxLength={120} onChange={e=>setNuevaTarea(e.target.value)} placeholder="Escribe nueva actividad..."/><button className="boton boton-rojo" onClick={()=>{const t=nuevaTarea.trim();if(t.length<5){setAviso('La tarea debe tener al menos 5 caracteres.');return;}if(datos.plantillas[plantillaActiva].some(x=>x.toLowerCase()===t.toLowerCase())){setAviso('Esa tarea ya existe.');return;}if(guardar({...datos,plantillas:{...datos.plantillas,[plantillaActiva]:[...datos.plantillas[plantillaActiva],t]}}))setNuevaTarea('')}}>Agregar</button></div></div>}
       {tab==='historial'&&sesion.rol==='profesor'&&<HistorialAtenciones datos={datos}/>}
+      {tab==='historial'&&sesion.rol==='profesor'&&version!==null&&<button className="boton" onClick={()=>descargarDatos(version)}>Descargar respaldo local (incluye datos y credenciales de demostración)</button>}
     </>:<>
       <div className="metricas"><Tarjeta titulo="MIS ÓRDENES" valor={equiposAlumno.length}/><Tarjeta titulo="POR COMENZAR" valor={equiposAlumno.filter(e=>e.estado==='asignado').length}/><Tarjeta titulo="EN MANTENIMIENTO" valor={equiposAlumno.filter(e=>e.estado==='en_mantenimiento').length}/><Tarjeta titulo="FINALIZADAS" valor={equiposAlumno.filter(e=>e.finalizada).length}/></div>
       <div className="tabs tabs-tecnico" aria-label="Navegación técnica"><button className={tabAlumno==='equipos'?'tab active':'tab'} onClick={()=>setTabAlumno('equipos')}>Mis equipos</button><button className={tabAlumno==='ficha'?'tab active':'tab'} disabled={!ficha||ficha.tecnicoId!==sesion.id} onClick={()=>setTabAlumno('ficha')}>Ficha y checklist</button><button className={tabAlumno==='historial'?'tab active':'tab'} onClick={()=>setTabAlumno('historial')}>Historial</button></div>

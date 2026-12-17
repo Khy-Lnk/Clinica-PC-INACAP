@@ -1,5 +1,6 @@
 import { iniciales } from './auth-demo.ts';
 import { asegurarBasico } from './clinica.ts';
+import { NOMBRE_ESTADO, NOMBRE_SERVICIO } from './data.ts';
 import type { DatosClinica, UsuarioSesion, Servicio, Equipo } from './types';
 // Misma clave de datos de la V4: se conservan registros anteriores en el mismo origen del navegador.
 export const DATA_KEY = 'clinica-pc-demo-v2';
@@ -15,18 +16,91 @@ function migrarEquipo(e: Equipo): Equipo {
   const respuestas = Array.isArray(e.respuestas) ? e.respuestas : (e.checklist || []).map((tarea, i) => ({ id: `${e.servicio || 'logica'}-${i}`, servicio: e.servicio || 'logica', tarea, resultado: e.completadas?.includes(i) ? 'si' as const : '' as const, observacion: '' }));
   return { ...e,finalizada:e.finalizada??(e.estado==="entregado"),iniciales:e.iniciales??"",serviciosSolicitados:solicitado,serviciosTecnicos:tecnico,respuestas:e.estado==='en_mantenimiento'?asegurarBasico(respuestas):respuestas,relatoCliente:e.relatoCliente || '',historial:Array.isArray(e.historial)?e.historial:[],observaciones:e.observaciones||'',completadas:e.completadas||[],checklist:e.checklist||[] };
 }
-export function leerDatos(): DatosClinica {
-  const vacio: DatosClinica = { estudiantes:structuredClone(iniciales), propietarios: [], equipos: [], plantillas: structuredClone(PLANTILLAS_BASE) };
-  try {
-    const raw = localStorage.getItem(DATA_KEY); if(!raw) return vacio;
-    const p: unknown = JSON.parse(raw); if (!p || typeof p!=='object') return vacio;
-    const d = p as Partial<DatosClinica>;
-    if (!Array.isArray(d.propietarios) || !Array.isArray(d.equipos)) return vacio;
-    const pl = d.plantillas || PLANTILLAS_BASE;
-    return { estudiantes:d.estudiantes??vacio.estudiantes, propietarios:d.propietarios.map(x=>({...x,origenRegistro:x.origenRegistro||'publico'})),equipos:d.equipos.map(migrarEquipo),plantillas:{...PLANTILLAS_BASE,...pl} };
-  } catch { return vacio; }
+function registros(valor: unknown): boolean {
+  return Array.isArray(valor) && valor.every(x => x && typeof x === 'object' && !Array.isArray(x));
 }
-export function guardarDatos(d: DatosClinica): boolean { try {localStorage.setItem(DATA_KEY,JSON.stringify(d));return true;} catch{return false;} }
+
+function identificados(filas: {id:string}[]) {
+  return registros(filas) && filas.every(x => typeof x.id === 'string' && x.id.trim())
+    && new Set(filas.map(x => x.id)).size === filas.length;
+}
+
+function equipoValido(e: Equipo) {
+  return Object.hasOwn(NOMBRE_ESTADO,e.estado)
+    && [e.serviciosSolicitados,e.serviciosTecnicos].every(a => a === undefined ||
+      (Array.isArray(a) && a.every(s => typeof s === 'string' && Object.hasOwn(NOMBRE_SERVICIO,s))))
+    && (e.checklist === undefined || (Array.isArray(e.checklist) && e.checklist.every(t => typeof t === 'string')))
+    && (e.completadas === undefined || (Array.isArray(e.completadas) && e.completadas.every(Number.isInteger)))
+    && (e.historial === undefined || registros(e.historial))
+    && (e.respuestas === undefined || (registros(e.respuestas) && e.respuestas.every(r => typeof r.tarea === 'string')))
+    && [e.marca,e.modelo,e.serie,e.detalle,e.relatoCliente,e.observaciones].every(v => v === undefined || typeof v === 'string');
+}
+
+export function interpretarDatos(raw: string): DatosClinica {
+  const d = JSON.parse(raw) as DatosClinica;
+  if (!d || !identificados(d.propietarios) || !identificados(d.equipos)
+    || d.propietarios.some(p => typeof p.nombre !== 'string' || typeof p.rut !== 'string')
+    || !d.equipos.every(equipoValido)
+    || (d.estudiantes !== undefined && (!identificados(d.estudiantes)
+      || d.estudiantes.some(a => typeof a.nombre !== 'string' || typeof a.clave !== 'string' || typeof a.activo !== 'boolean')))
+    || (d.plantillas !== undefined && (!d.plantillas || typeof d.plantillas !== 'object' || Array.isArray(d.plantillas)
+      || Object.values(d.plantillas).some(a => !Array.isArray(a) || a.some(t => typeof t !== 'string'))))) {
+    throw new Error('Estructura de datos inválida');
+  }
+  return { estudiantes:d.estudiantes ?? structuredClone(iniciales),
+    propietarios:d.propietarios.map(x=>({...x,origenRegistro:x.origenRegistro||'publico'})),
+    equipos:d.equipos.map(migrarEquipo), plantillas:{...structuredClone(PLANTILLAS_BASE),...d.plantillas} };
+}
+
+export function cargarDatos() {
+  let original: string | null;
+  try { original = localStorage.getItem(DATA_KEY); }
+  catch { return {error:'acceso' as const}; }
+  try {
+    const datos = interpretarDatos(original === null ? '{"propietarios":[],"equipos":[]}' : original);
+    return {datos,original};
+  } catch { return {error:'contenido' as const,original}; }
+}
+
+export function leerDatos(): DatosClinica {
+  const carga = cargarDatos();
+  if (!carga.datos) throw new Error('No se pudieron leer los datos locales.');
+  return carga.datos;
+}
+
+export function guardarDatos(d: DatosClinica, esperado?: string | null): boolean {
+  try {
+    const actual = localStorage.getItem(DATA_KEY);
+    if (esperado !== undefined && actual !== esperado) return false;
+    const texto = JSON.stringify(d);
+    const nuevo = interpretarDatos(texto);
+    if (actual !== null) {
+      const anterior = interpretarDatos(actual);
+      // Anular una orden cambia su estado, nunca elimina la orden ni su titular.
+      for (const lista of ['propietarios','equipos'] as const) {
+        const ids = new Set(nuevo[lista].map(x => x.id));
+        if (anterior[lista].some(x => !ids.has(x.id))) return false;
+      }
+    }
+    localStorage.setItem(DATA_KEY,texto);
+    return true;
+  } catch { return false; }
+}
+
+export function restaurarDatos(original: string, copia: string): boolean {
+  try {
+    if (localStorage.getItem(DATA_KEY) !== original) return false;
+    try { interpretarDatos(original); return false; } catch { /* Solo recuperar contenido ilegible. */ }
+    const datos = interpretarDatos(copia);
+    if (!datos.propietarios.length && !datos.equipos.length) return false;
+    const respaldo = DATA_KEY + '-original-' + crypto.randomUUID();
+    if (localStorage.getItem(respaldo) !== null) return false;
+    localStorage.setItem(respaldo,original);
+    if (localStorage.getItem(respaldo) !== original || localStorage.getItem(DATA_KEY) !== original) return false;
+    localStorage.setItem(DATA_KEY,copia);
+    return true;
+  } catch { return false; }
+}
 export function leerSesion(): UsuarioSesion | null {
   try { const s:unknown=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null'); if(!s||typeof s!=='object')return null;
     const u=s as Partial<UsuarioSesion>; if(!['profesor','recepcionista','alumno'].includes(u.rol||'') || !u.id || !u.nombre) return null;

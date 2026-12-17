@@ -23,9 +23,9 @@ test('avance por sección, tareas antiguas y personalizadas sobreviven al guarda
   respuestas=agregarActividad(respuestas,'Probar bisagra','nueva','fisica')
   respuestas=editarActividad(respuestas,'nueva','Probar ambas bisagras')
   respuestas.at(-1).observacion='Revisar al cierre'
-  let raw
+  let raw=null
   globalThis.localStorage={getItem:()=>raw,setItem:(_,v)=>{raw=v}}
-  guardarDatos({propietarios:[],equipos:[{estado:'en_mantenimiento',respuestas,serviciosTecnicos:['fisica','formateo','logica']}]})
+  assert.equal(guardarDatos({propietarios:[],equipos:[{id:'OT-01',estado:'en_mantenimiento',respuestas,serviciosTecnicos:['fisica','formateo','logica']}]}),true)
   const guardadas=leerDatos().equipos[0].respuestas
   assert.deepEqual(guardadas,respuestas)
   const grupos=seccionesChecklist(guardadas)
