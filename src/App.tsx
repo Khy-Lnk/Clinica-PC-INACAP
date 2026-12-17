@@ -8,7 +8,7 @@ import type { DatosClinica, Equipo, EquipoBorrador, Estado, Propietario, Respues
 import { NOMBRE_ESTADO, NOMBRE_SERVICIO, fechaLegible } from './data';
 import { autenticar } from './auth-demo';
 import { generarCodigo, guardarDatos, guardarSesion, leerDatos, leerSesion } from './store';
-import { formatearRut, limpiarRut, rutValido } from './rut';
+import { digitoVerificadorValido, formatearRut, limpiarRut, rutValido } from './rut';
 import { SERVICIOS, seccionesChecklist, seccionActividad, nombreServicios, pendientesAsignacion, disponibleAsignacion, indicadoresEquipos, crearRespuestas, respuestasValidas, evento, puedeAnular, crearCorreoDemo, asegurarBasico, actualizarEspecializados, asignarOrden, enlaceContacto } from './clinica';
 
 type Pantalla = 'inicio'|'registro'|'consulta'|'login'|'panel'|'comprobante'|'encuesta';
@@ -55,7 +55,7 @@ function FormRegistro({interno,datos,onGuardar,actor="Recepción"}:{interno:bool
   function registrar(ev:FormEvent){ev.preventDefault();setError('');
     const nombre=cliente.nombre.trim().replace(/\s+/g,' ');
     if(nombre.length<5||nombre.length>100){setError('Escribe el nombre completo (5 a 100 caracteres).');return;}
-    if(!rutValido(cliente.rut)){setError('El RUT no es válido. Comprueba el dígito verificador.');return;}
+    if(!rutValido(cliente.rut)){setError('RUT inválido. Revisa el formato (12.345.678-5) y el dígito verificador. El número no puede ser solo ceros.');return;}
     const telefono=cliente.telefono.replace(/[\s()-]/g,'');
     if(!/^(\+?56)?9\d{8}$/.test(telefono)){setError('El teléfono debe ser un móvil chileno válido, por ejemplo +56 9 1234 5678.');return;}
     const correo=cliente.correo.trim();
@@ -303,7 +303,7 @@ export default function App(){
   function cerrarAtencion(e:Equipo){if(sesion?.rol!=='profesor'||!entregable(e)||!confirmarEntrega)return;const ok=cambiarEquipo(e.id,x=>evento(x,sesion.nombre,'Prueba conjunta con el propietario y entrega confirmadas','entregado',{entregadoEn:now()}));if(ok)setConfirmarEntrega(false);}
   function enviarEncuesta(ev:FormEvent){ev.preventDefault();if(!equipoEncuesta||equipoEncuesta.encuestaRespondida)return;if(encuestaNota.length>500){setAviso('Máximo 500 caracteres.');return;}if(cambiarEquipo(equipoEncuesta.id,x=>evento(x,'Encuesta pública','Encuesta de satisfacción respondida',x.estado,{encuestaRespondida:{fecha:now(),calificacion:puntaje,comentario:encuestaNota.trim()}}))){setEncuestaCompleta(true);}}
   function consultar(e:FormEvent){e.preventDefault();const eq=datos.equipos.find(x=>x.id.toUpperCase()===codigoConsulta.trim().toUpperCase());const p=datos.propietarios.find(x=>x.id===eq?.propietarioId);
-    if(!eq||!p||!rutValido(rutConsulta)||limpiarRut(p.rut)!==limpiarRut(rutConsulta)){setConsultaId(null);setConsultaError('No encontramos una atención que coincida con el código y RUT.');return;}setConsultaId(eq.id);setConsultaError('');
+    if(!eq||!p||!digitoVerificadorValido(rutConsulta)||limpiarRut(p.rut)!==limpiarRut(rutConsulta)){setConsultaId(null);setConsultaError('No encontramos una atención que coincida con el código y RUT.');return;}setConsultaId(eq.id);setConsultaError('');
   }
 
   return <div className="app">

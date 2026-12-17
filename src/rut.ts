@@ -4,6 +4,14 @@ export function limpiarRut(valor: string): string {
 }
 
 export function rutValido(valor: string): boolean {
+  const entrada = valor.trim();
+  if (!/^(?:\d{7,8}-?|\d{1,2}\.\d{3}\.\d{3}-)[0-9Kk]$/.test(entrada)) return false;
+  if (/^0+$/.test(limpiarRut(entrada).slice(0, -1))) return false;
+  return digitoVerificadorValido(entrada);
+}
+
+// La consulta de órdenes anteriores conserva la normalización de la versión 7.
+export function digitoVerificadorValido(valor: string): boolean {
   const limpio = limpiarRut(valor);
   if (!/^\d{7,8}[0-9K]$/.test(limpio)) return false;
   const cuerpo = limpio.slice(0, -1);
