@@ -40,7 +40,7 @@ Un **único formulario de login** detecta el rol a partir de las credenciales. N
 2. Recepción o el profesor también pueden registrar presencialmente. En **Asignación de equipos**, las inscripciones de internet requieren confirmar la recepción física. Las presenciales ya están recepcionadas. También se conserva el acceso rápido desde la tabla y la ficha.
 3. El selector muestra la carga activa. Un alumno puede atender a varios propietarios. Una segunda orden del mismo RUT queda bloqueada para ese alumno hasta entregar o anular la anterior.
 4. El alumno abre su ficha, usa el contacto simulado por WhatsApp o correo y escribe el relato del cliente (mínimo 10 caracteres). Puede añadir observaciones generales iniciales. El checklist básico admite especialidades y actividades propias. Cada respuesta requiere Sí, No o N/A. Los comentarios individuales son opcionales.
-5. Tras finalizar el checklist, el alumno simula el aviso de retiro con encuesta, completa las observaciones finales (mínimo 15 caracteres) y pulsa **Finalizar atención técnica**. El profesor verifica la prueba conjunta y confirma la entrega. Conserva las funciones de corrección, anulación, plantillas y revisión de avisos.
+5. Tras finalizar el checklist, el alumno simula el aviso de retiro con encuesta, completa las observaciones finales (mínimo 15 caracteres) y pulsa **Finalizar atención técnica**. El mismo alumno confirma la prueba conjunta con el propietario y pulsa **Confirmar entrega** al entregar el equipo. El profesor supervisa las atenciones y consulta informes e historial sin autorizar el retiro. Conserva las funciones de corrección, anulación, plantillas y revisión de avisos.
 
 ## Estudiantes
 

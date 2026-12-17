@@ -45,6 +45,7 @@ export interface Equipo {
   estado: Estado;
   creadoEn: string;
   entregadoEn?: string;
+  pruebaConjuntaEn?: string;
   tecnicoId: string | null;
   checklist: string[]; // campo legacy
   completadas: number[]; // campo legacy

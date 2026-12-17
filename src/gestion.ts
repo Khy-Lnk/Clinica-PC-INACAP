@@ -33,7 +33,28 @@ export function estudiantesPorCarga(d:DatosClinica){
     .map(a=>({...a,carga:activas(d,a.id).length}))
     .sort((a,b)=>a.carga-b.carga || a.nombre.localeCompare(b.nombre,'es'))
 }
-export const entregable=(e:Equipo)=>e.estado==='notificado'&&e.finalizada===true
+function informeCerradoPorAsignado(e:Equipo,u:UsuarioSesion){
+  return u.rol==='alumno' && u.id===e.tecnicoId && e.estado==='notificado' &&
+    e.finalizada===true && e.observaciones.trim().length>=15
+}
+
+export function puedeConfirmarPrueba(e:Equipo,u:UsuarioSesion){
+  return informeCerradoPorAsignado(e,u) && !e.pruebaConjuntaEn
+}
+
+export function confirmarPrueba(e:Equipo,u:UsuarioSesion){
+  if(!puedeConfirmarPrueba(e,u))return e
+  return evento(e,u.nombre,'Prueba conjunta con el propietario confirmada',e.estado,{pruebaConjuntaEn:new Date().toISOString()})
+}
+
+export function entregable(e:Equipo,u:UsuarioSesion){
+  return informeCerradoPorAsignado(e,u) && !!e.pruebaConjuntaEn
+}
+
+export function registrarEntrega(e:Equipo,u:UsuarioSesion){
+  if(!entregable(e,u))return e
+  return evento(e,u.nombre,'Entrega física al propietario confirmada','entregado',{entregadoEn:new Date().toISOString()})
+}
 export function conflicto(d:DatosClinica,e:Equipo,id:string){
   const rut=(p:string)=>limpiarRut(d.propietarios.find(x=>x.id===p)?.rut||'').replace(/^0+/,'')
   const titular=rut(e.propietarioId)

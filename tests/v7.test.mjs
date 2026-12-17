@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { baja, conflicto, csv, entregable, preparar, finalizarTecnica, comprobanteRegistro, errorCorreo } from '../src/gestion.ts'
+import { baja, conflicto, csv, entregable, confirmarPrueba, registrarEntrega, preparar, finalizarTecnica, comprobanteRegistro, errorCorreo } from '../src/gestion.ts'
+import { indicadoresEquipos } from '../src/clinica.ts'
 
 test('correo obligatorio y formato en el formulario compartido',()=>{
   for(const valor of ['', '   ', 'ana', '@demo.cl', 'a@b', 'a..b@demo.cl','a@-demo.cl','a@demo..cl','a b@demo.cl','a@b@demo.cl','a@'+ 'b'.repeat(60)+'.'+'c'.repeat(60)+'.cl'])
@@ -18,10 +19,33 @@ test('solo el alumno asignado puede cerrar tras aviso e informe',()=>{
   const alumno={id:'a1',nombre:'Ana',rol:'alumno'}
   const e={tecnicoId:'a1',estado:'notificado',observaciones:'Informe de prueba',historial:[]}
   for(const cambios of [{estado:'listo'},{observaciones:''},{tecnicoId:'a2'}]){
-    assert.ok(!entregable(finalizarTecnica({...e,...cambios},alumno)))
+    const pendiente={...e,...cambios}
+    assert.equal(finalizarTecnica(pendiente,alumno),pendiente)
+    assert.equal(confirmarPrueba(pendiente,alumno),pendiente)
   }
   const fin=finalizarTecnica(e,alumno)
-  assert.ok(entregable(fin))
+  assert.equal(registrarEntrega(fin,alumno),fin)
+  const probado=confirmarPrueba(fin,alumno)
+  assert.ok(probado.pruebaConjuntaEn)
+  assert.equal(confirmarPrueba(probado,alumno),probado)
+  for(const otro of [{...alumno,id:'a2'},{...alumno,rol:'profesor'},{...alumno,rol:'recepcionista'}]){
+    assert.equal(finalizarTecnica(e,otro),e)
+    assert.equal(confirmarPrueba(fin,otro),fin)
+    assert.equal(registrarEntrega(probado,otro),probado)
+  }
+  for(const cambios of [{estado:'listo'},{finalizada:false},{observaciones:''}]){
+    assert.equal(entregable({...probado,...cambios},alumno),false)
+  }
+  assert.ok(entregable(probado,alumno))
+  const cerrado=registrarEntrega(probado,alumno)
+  assert.equal(cerrado.estado,'entregado')
+  assert.ok(cerrado.entregadoEn)
+  assert.equal(cerrado.observaciones,e.observaciones)
+  assert.deepEqual(cerrado.historial.map(h=>h.actor),['Ana','Ana','Ana'])
+  assert.equal(registrarEntrega(cerrado,alumno),cerrado)
+  assert.equal(indicadoresEquipos([probado]).listos,1)
+  assert.equal(indicadoresEquipos([cerrado]).listos,0)
+  assert.equal(indicadoresEquipos([cerrado]).entregados,1)
   assert.equal(finalizarTecnica(fin,alumno).historial.length,1)
 })
 import { autenticar } from '../src/auth-demo.ts'
@@ -41,8 +65,10 @@ test('migración v6 y persistencia de eliminaciones',async()=>{
   globalThis.localStorage={getItem:()=>raw,setItem:(_,v)=>{raw=v}}
   const d=leerDatos()
   assert.equal(d.equipos[0].observaciones,'Informe anterior')
-  assert.equal(entregable(d.equipos[0]),false)
-  assert.ok(entregable({...d.equipos[0],finalizada:true}))
+  const alumno={id:'al-01',rol:'alumno',nombre:'Ana'}
+  const anterior={...d.equipos[0],tecnicoId:alumno.id,finalizada:true}
+  assert.equal(entregable(anterior,alumno),false)
+  assert.ok(entregable(confirmarPrueba(anterior,alumno),alumno))
   await autenticar('al-01','AlumnoDemo01!',d.estudiantes)
   guardarDatos({...d,estudiantes:baja(d,'al-01')})
   await assert.rejects(autenticar('al-01','AlumnoDemo01!',leerDatos().estudiantes))

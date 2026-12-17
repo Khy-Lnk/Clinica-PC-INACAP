@@ -237,3 +237,33 @@
 @media (max-width: 600px) {
   .recepcion .filtros-atencion { grid-template-columns: minmax(0,1fr); }
 }
+
+.informe-alumno {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #34363b;
+}
+.informe-alumno section {
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid #e2e6ec;
+  border-radius: 12px;
+  background: #f5f8fc;
+}
+.informe-alumno section:nth-of-type(2) { background: #f8f8fa; }
+.informe-alumno .informe-cierre { background: #f0f8f4; }
+.informe-alumno h3, .informe-alumno h4 { margin: 0; color: #24262b; }
+.informe-alumno h4 { font-size: 16px; margin-bottom: 12px; }
+.informe-alumno section p, .informe-alumno .tabla td {
+  font: inherit;
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.informe-alumno p + p { margin-top: 12px; }
+.informe-alumno strong { display: block; }
+.informe-alumno .tabla-wrapper { background: white; overflow-x: auto; }
