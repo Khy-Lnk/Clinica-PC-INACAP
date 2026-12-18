@@ -19,20 +19,7 @@ Para pruebas automáticas, ejecutar `npm test`. Para comprobar el bundle localme
 
 **IMPORTANTE:** el login, almacenamiento, roles, notificaciones y encuesta son *simulados* porque este proyecto es solo frontend. No debe utilizarse con datos reales de clientes. Todo lo que se introduce se almacena en el `localStorage` del navegador; una URL distinta, otro navegador o un teléfono **no comparten datos** con este equipo.
 
-## Credenciales de demostración
-
-| Rol | Usuario | Contraseña de demostración |
-|---|---|---|
-| Profesor / Administrador | `profesor@demo.local` | `ClinicaDemo2026!` |
-| Recepcionista | `recepcion@demo.local` | `RecepcionDemo2026!` |
-| Alumna 1 (Alexandra) | `al-01` | `AlumnoDemo01!` |
-| Alumno 2 (Alejandro) | `al-02` | `AlumnoDemo02!` |
-| Alumno 3 (Alexis) | `al-03` | `AlumnoDemo03!` |
-| Alumna 4 (Camila) | `al-04` | `AlumnoDemo04!` |
-| Alumno 5 (Matías) | `al-05` | `AlumnoDemo05!` |
-| Alumna 6 (Fernanda) | `al-06` | `AlumnoDemo06!` |
-
-Un **único formulario de login** detecta el rol a partir de las credenciales. No hay botones de ingreso automático por perfil. Las claves están visibles en el código porque es una demostración; **no es autenticación real segura**.
+. No hay botones de ingreso automático por perfil. Las claves están visibles en el código porque es una demostración; **no es autenticación real segura**.
 
 ## Recorrido de la versión 7
 
